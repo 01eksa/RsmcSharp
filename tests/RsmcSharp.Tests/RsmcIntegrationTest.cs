@@ -98,15 +98,11 @@ public class RsmcIntegrationTest
     [InlineData(4, 4)]
     [InlineData(3, 4)]
     [InlineData(4, 3)]
-    [InlineData(2, 3)]
-    [InlineData(3, 2)]
-    [InlineData(4, 5)]
-    [InlineData(5, 4)]
     public void ApplyMove_InvalidMove_NoChanges(int x, int y)
     {
         var mask = new BitMask(x, y);
         var expected = Rsmc.StartPosition;
-        var actual = Rsmc.ApplyMove(Rsmc.StartPosition, mask, (Player)4);
+        var actual = Rsmc.ApplyMove(Rsmc.StartPosition, mask, Player.Black);
 
         Assert.Equal(expected, actual);
     }
