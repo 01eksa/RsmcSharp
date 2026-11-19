@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 
 namespace RsmcSharp;
 
@@ -364,28 +363,28 @@ public record struct Board
 /// so versions are compared by comparing the encoded values.
 /// </remarks>
 /// <param name="Encoded">Version packed into <see cref="uint"/>.</param>
-public record struct Version(uint Encoded)
+public readonly record struct RsmcVersion(uint Encoded)
 {
     /// <summary>
     /// Major version.
     /// </summary>
-    public readonly byte Major => (byte)(Encoded >> 24);
+    public byte Major => (byte)(Encoded >> 24);
     /// <summary>
     /// Minor version.
     /// </summary>
-    public readonly byte Minor => (byte)(Encoded >> 16);
+    public byte Minor => (byte)(Encoded >> 16);
     /// <summary>
     /// Patch version.
     /// </summary>
-    public readonly ushort Patch => (ushort)Encoded;
+    public ushort Patch => (ushort)Encoded;
 
     /// <summary>
-    /// Creates a <see cref="Version"/> from Major, Minor and Patch values.
+    /// Creates a <see cref="RsmcVersion"/> from Major, Minor and Patch values.
     /// </summary>
     /// <param name="Major">Major version.</param>
     /// <param name="Minor">Minor version.</param>
     /// <param name="Patch">Patch version.</param>
-    public Version(byte Major, byte Minor, ushort Patch) : this(((uint)Major << 24) | ((uint)Minor << 16) | (uint)Patch) {}
+    public RsmcVersion(byte Major, byte Minor, ushort Patch) : this(((uint)Major << 24) | ((uint)Minor << 16) | (uint)Patch) {}
 
     /// <summary>
     /// Determines whether the left version is lower than the right one.
@@ -393,7 +392,7 @@ public record struct Version(uint Encoded)
     /// <param name="left">Left operand.</param>
     /// <param name="right">Right operand.</param>
     /// <returns><c>true</c> if <paramref name="left"/> is lower than <paramref name="right"/>; otherwise, <c>false</c>.</returns>
-    public static bool operator <(Version left, Version right)
+    public static bool operator <(RsmcVersion left, RsmcVersion right)
     {
         return left.Encoded < right.Encoded;
     }
@@ -404,7 +403,7 @@ public record struct Version(uint Encoded)
     /// <param name="left">Left operand.</param>
     /// <param name="right">Right operand.</param>
     /// <returns><c>true</c> if <paramref name="left"/> is lower than or equal to <paramref name="right"/>; otherwise, <c>false</c>.</returns>
-    public static bool operator <=(Version left, Version right)
+    public static bool operator <=(RsmcVersion left, RsmcVersion right)
     {
         return left.Encoded <= right.Encoded;
     }
@@ -415,7 +414,7 @@ public record struct Version(uint Encoded)
     /// <param name="left">Left operand.</param>
     /// <param name="right">Right operand.</param>
     /// <returns><c>true</c> if <paramref name="left"/> is greater than <paramref name="right"/>; otherwise, <c>false</c>.</returns>
-    public static bool operator >(Version left, Version right)
+    public static bool operator >(RsmcVersion left, RsmcVersion right)
     {
         return left.Encoded > right.Encoded;
     }
@@ -426,7 +425,7 @@ public record struct Version(uint Encoded)
     /// <param name="left">Left operand.</param>
     /// <param name="right">Right operand.</param>
     /// <returns><c>true</c> if <paramref name="left"/> is greater than or equal to <paramref name="right"/>; otherwise, <c>false</c>.</returns>
-    public static bool operator >=(Version left, Version right)
+    public static bool operator >=(RsmcVersion left, RsmcVersion right)
     {
         return left.Encoded >= right.Encoded;
     }
@@ -435,6 +434,6 @@ public record struct Version(uint Encoded)
     /// Converts the version to a human-readable tag in the format <c>vMAJOR.MINOR.PATCH</c>.
     /// </summary>
     /// <returns>Human-readable version tag.</returns>
-    public override readonly string ToString() => $"v{Major}.{Minor}.{Patch}";
+    public override string ToString() => $"v{Major}.{Minor}.{Patch}";
 
 }

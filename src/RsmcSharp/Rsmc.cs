@@ -15,7 +15,7 @@ public static partial class Rsmc
 {
     static Rsmc()
     {
-        Version version;
+        RsmcVersion version;
         NativeLoader.EnsureRegistered();
         try
         {
@@ -50,7 +50,7 @@ public static partial class Rsmc
     /// The native library is accepted if its version is not lower than this value
     /// and its major version is equal to the major version of this value.
     /// </remarks>
-    public static readonly Version MinimalVersion = new(1, 0, 0);
+    public static readonly RsmcVersion MinimalVersion = new(1, 0, 0);
 
     /// <summary>
     /// Gets the version of the native rsmc library.
@@ -58,13 +58,7 @@ public static partial class Rsmc
     /// <remarks>
     /// The version is decoded from the <see cref="uint"/> returned by the native <c>rsmc_version</c> function.
     /// </remarks>
-    public static Version RsmcVersion
-    {
-        get
-        {
-            return new Version(rsmc_version());
-        }
-    }
+    public static RsmcVersion RsmcVersion => new(rsmc_version());
 
     private const string LibName = NativeLoader.LibraryName;
 
