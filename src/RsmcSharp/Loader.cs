@@ -40,20 +40,24 @@ internal static class NativeLoader
 
         IntPtr handle;
 
+        // Try load from custom path set from code
         if (!string.IsNullOrEmpty(_customPath) &&
             (NativeLibrary.TryLoad(_customPath, out handle) ||
              NativeLibrary.TryLoad(Path.Combine(_customPath, GetPlatformFileName()), out handle)))
             return handle;
 
+        // Try load from custom path from environment variable
         var envPath = Environment.GetEnvironmentVariable("RSMC_NATIVE_LIB_PATH");
         if (!string.IsNullOrEmpty(envPath) &&
             (NativeLibrary.TryLoad(envPath, out handle) ||
              NativeLibrary.TryLoad(Path.Combine(envPath, GetPlatformFileName()), out handle)))
             return handle;
 
+        // Try load using default dotnet mechanism
         if (NativeLibrary.TryLoad(LibraryName, assembly, searchPath, out handle))
             return handle;
 
+        // Try load explicitly from the runtimes folder
         foreach (var candidate in GetFallbackCandidates())
         {
             if (File.Exists(candidate) && NativeLibrary.TryLoad(candidate, out handle))
@@ -87,6 +91,7 @@ internal static class NativeLoader
         if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX)) return $"osx-{arch}";
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) return $"linux-{arch}";
 
+        // For now, only Windows, macOS and Linux are supported
         throw new PlatformNotSupportedException("Unsupported OS platform.");
     }
 
