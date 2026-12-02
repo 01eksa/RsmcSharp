@@ -16,7 +16,7 @@ internal static class NativeLoader
         lock (NativeLoaderLock)
         {
             if (_registered) throw new InvalidOperationException("Bad usage: library is already loaded.");
-            
+
             _customPath = Directory.Exists(path)
                 ? Path.Combine(path, GetPlatformFileName())
                 : path;
@@ -25,7 +25,7 @@ internal static class NativeLoader
 
     internal static void EnsureRegistered()
     {
-        lock(NativeLoaderLock)
+        lock (NativeLoaderLock)
         {
             if (_registered) return;
             NativeLibrary.SetDllImportResolver(typeof(NativeLoader).Assembly, Resolve);
@@ -40,16 +40,20 @@ internal static class NativeLoader
 
         IntPtr handle;
 
-        if (!string.IsNullOrEmpty(_customPath) && NativeLibrary.TryLoad(_customPath, out handle))
+        if (!string.IsNullOrEmpty(_customPath) &&
+            (NativeLibrary.TryLoad(_customPath, out handle) ||
+             NativeLibrary.TryLoad(Path.Combine(_customPath, GetPlatformFileName()), out handle)))
             return handle;
 
         var envPath = Environment.GetEnvironmentVariable("RSMC_NATIVE_LIB_PATH");
-        if (!string.IsNullOrEmpty(envPath) && NativeLibrary.TryLoad(envPath, out handle))
+        if (!string.IsNullOrEmpty(envPath) &&
+            (NativeLibrary.TryLoad(envPath, out handle) ||
+             NativeLibrary.TryLoad(Path.Combine(envPath, GetPlatformFileName()), out handle)))
             return handle;
 
         if (NativeLibrary.TryLoad(LibraryName, assembly, searchPath, out handle))
             return handle;
-        
+
         foreach (var candidate in GetFallbackCandidates())
         {
             if (File.Exists(candidate) && NativeLibrary.TryLoad(candidate, out handle))
@@ -94,7 +98,6 @@ internal static class NativeLoader
 
         throw new PlatformNotSupportedException("Unsupported OS platform.");
     }
-
 }
 
 /// <summary>
@@ -110,7 +113,6 @@ internal static class NativeLoader
 /// </remarks>
 public static class RsmcNative
 {
-
     /// <summary>
     /// Sets a custom path to the native rsmc library. This path has the highest priority.
     /// </summary>
