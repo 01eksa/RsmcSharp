@@ -23,7 +23,7 @@ public static partial class Rsmc
         }
         catch (EntryPointNotFoundException)
         {
-            throw new UnsupportedVersionException();
+            throw new UnsupportedVersionException("Expected method rsmc_version not found in the native library.");
         }
 
         if (version < MinimalVersion)
