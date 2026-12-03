@@ -5,9 +5,10 @@ on:
     branches: [ main ]
   pull_request:
   workflow_dispatch:
+  workflow_call: 
 
 jobs:
-  Tests:
+  tests:
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -22,18 +23,31 @@ jobs:
 
     steps:
       - name: Setup dotnet
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '10.0'
           
       - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-        
-      - name: Restore dependencies
-        run: dotnet restore
+        uses: actions/checkout@v7
         
       - name: Run tests
-        run: dotnet test
+        run: dotnet test -c Release
+  
+  test-alpine:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    name: Test on Alpine (musl)
+    defaults: 
+      run: 
+        shell: bash
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      
+      - name: Run tests
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+          mcr.microsoft.com/dotnet/sdk:10.0-alpine \
+          dotnet test -c Release
 
