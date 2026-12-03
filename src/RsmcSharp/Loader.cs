@@ -15,7 +15,9 @@ internal static class NativeLoader
     {
         lock (NativeLoaderLock)
         {
-            if (_registered) throw new InvalidOperationException("Bad usage: library is already loaded.");
+            if (_registered)
+                throw new InvalidOperationException(
+                    "Native library resolver is already registered; call UseLibraryAt before the first access to Rsmc");
 
             _customPath = Directory.Exists(path)
                 ? Path.Combine(path, GetPlatformFileName())
