@@ -5,7 +5,17 @@ on:
     branches: [ main ]
   pull_request:
   workflow_dispatch:
-  workflow_call: 
+    inputs:
+      ref:
+        type: string
+        required: false
+        default: ''
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
+        default: ''
 
 jobs:
   tests:
@@ -29,6 +39,8 @@ jobs:
           
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
         
       - name: Run tests
         run: dotnet test -c Release
