@@ -113,7 +113,7 @@ internal static class NativeLoader
 /// Settings must be applied before the first access to <see cref="Rsmc"/>, because the library is resolved once, on first use.
 /// <para>
 /// The library is searched in the following order:
-/// the path set by <see cref="UseLibraryAt"/>; the path from the <c>RSMC_NATIVE_LIB_PATH</c> environment variable;
+/// the path set by <see cref="SetLibraryPath"/>; the path from the <c>RSMC_NATIVE_LIB_PATH</c> environment variable;
 /// the default system probing; and finally the regular binaries in <c>runtimes/{rid}/native</c>.
 /// </para>
 /// </remarks>
@@ -128,7 +128,7 @@ public static class RsmcNative
     /// </param>
     /// <exception cref="InvalidOperationException">Library is already loaded.</exception>
     /// <exception cref="ArgumentException">Path is empty.</exception>
-    public static void UseLibraryAt(string path)
+    public static void SetLibraryPath(string path)
     {
         NativeLoader.SetLibraryPath(path);
     }
