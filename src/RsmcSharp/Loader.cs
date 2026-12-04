@@ -17,7 +17,7 @@ internal static class NativeLoader
         {
             if (_registered)
                 throw new InvalidOperationException(
-                    "Native library resolver is already registered; call UseLibraryAt before the first access to Rsmc");
+                    "Native library resolver is already registered; call SetLibraryPath before the first access to Rsmc");
 
             ArgumentException.ThrowIfNullOrEmpty(path);
             _customPath = path;
