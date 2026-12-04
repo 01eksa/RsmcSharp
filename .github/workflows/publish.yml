@@ -1,5 +1,8 @@
 name: Publish on NuGet
 
+permissions: 
+  contents: read
+
 on:
   workflow_dispatch:
     inputs:
@@ -25,12 +28,6 @@ jobs:
         working-directory: src/RsmcSharp
     
     steps:
-      - name: NuGet login (OIDC → temp API key)
-        uses: NuGet/login@v1
-        id: login
-        with:
-          user: 01eksa
-          
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -51,9 +48,17 @@ jobs:
       - name: Pack
         run: dotnet pack -c Release
 
+      - name: NuGet login (OIDC → temp API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: 01eksa
+      
       - name: NuGet Publish
+        env:
+          NUGET_API_KEY: ${{steps.login.outputs.NUGET_API_KEY}}
         run: > 
           dotnet nuget push bin/Release/Rsmc*.nupkg
-          --api-key ${{steps.login.outputs.NUGET_API_KEY}}
+          --api-key "$NUGET_API_KEY"
           --source https://api.nuget.org/v3/index.json
           --skip-duplicate
