@@ -19,7 +19,7 @@ internal static class NativeLoader
                 throw new InvalidOperationException(
                     "Native library resolver is already registered; call SetLibraryPath before the first access to Rsmc");
 
-            ArgumentException.ThrowIfNullOrEmpty(path);
+            ArgumentException.ThrowIfNullOrWhiteSpace(path);
             _customPath = path;
         }
     }
@@ -130,7 +130,7 @@ public static class RsmcNative
     /// (the platform-specific file name is appended automatically).
     /// </param>
     /// <exception cref="InvalidOperationException">Library is already loaded.</exception>
-    /// <exception cref="ArgumentException">Path is empty.</exception>
+    /// <exception cref="ArgumentException">Path is null or empty.</exception>
     public static void SetLibraryPath(string path)
     {
         NativeLoader.SetLibraryPath(path);
