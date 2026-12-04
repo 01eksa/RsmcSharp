@@ -122,6 +122,9 @@ public static class RsmcNative
     /// <summary>
     /// Sets a custom path to the native rsmc library. This path has the highest priority.
     /// </summary>
+    /// <remarks>
+    /// If the library is not found at the provided path, the loader continues searching in other locations instead of throwing an error.
+    /// </remarks>
     /// <param name="path">
     /// Path to the library file, or to a directory that contains it
     /// (the platform-specific file name is appended automatically).
