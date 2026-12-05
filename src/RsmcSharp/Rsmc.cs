@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace RsmcSharp;
@@ -135,7 +136,7 @@ public static partial class Rsmc
     /// <returns><c>true</c> if the move is valid; otherwise, <c>false</c>.</returns>
     public static bool IsMoveValid(Board board, BitMask move, Player player)
     {
-        return rsmc_is_move_valid(board, move, player);
+        return BitOperations.IsPow2(move) && rsmc_is_move_valid(board, move, player);
     }
 
     /// <summary>
