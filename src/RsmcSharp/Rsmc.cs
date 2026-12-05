@@ -33,7 +33,9 @@ public static partial class Rsmc
 
         if (version.Major > MinimalVersion.Major)
         {
-            throw new UnsupportedVersionException($"Major version {version} is too high. v{version.Major}.X.X expected.");
+            throw new UnsupportedVersionException(
+                $"Major version {version} is too high. v{version.Major}.X.X expected."
+            );
         }
 
         StartPosition = rsmc_get_start_position();
@@ -43,6 +45,7 @@ public static partial class Rsmc
     /// Cached initial position of Reversi.
     /// </summary>
     public static readonly Board StartPosition;
+
     /// <summary>
     /// Minimal compatible version of the native rsmc library.
     /// </summary>

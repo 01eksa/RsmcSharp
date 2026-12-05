@@ -24,6 +24,7 @@ public struct BitMap(ulong bitmap)
     /// </summary>
     /// <param name="bitmap"><see cref="BitMap"/> to convert.</param>
     public static implicit operator ulong(BitMap bitmap) => bitmap.Value;
+
     /// <summary>
     /// Implicit conversion from <see cref="ulong"/>.
     /// </summary>
@@ -69,11 +70,13 @@ public readonly struct BitMask
         var index = y * Board.Size + x;
         Value = 1ul << index;
     }
+
     /// <summary>
     /// Implicit conversion to <see cref="ulong"/>.
     /// </summary>
     /// <param name="mask"><see cref="BitMask"/> to convert.</param>
     public static implicit operator ulong(BitMask mask) => mask.Value;
+
     /// <summary>
     /// Implicit conversion from <see cref="ulong"/>.
     /// </summary>
@@ -238,6 +241,7 @@ public record struct Board
     /// <see cref="BitMap"/> that stores black discs.
     /// </summary>
     public BitMap Black { get; init; }
+
     /// <summary>
     /// <see cref="BitMap"/> that stores white discs.
     /// </summary>
@@ -369,10 +373,12 @@ public readonly record struct RsmcVersion(uint Encoded)
     /// Major version.
     /// </summary>
     public byte Major => (byte)(Encoded >> 24);
+
     /// <summary>
     /// Minor version.
     /// </summary>
     public byte Minor => (byte)(Encoded >> 16);
+
     /// <summary>
     /// Patch version.
     /// </summary>
@@ -384,7 +390,10 @@ public readonly record struct RsmcVersion(uint Encoded)
     /// <param name="Major">Major version.</param>
     /// <param name="Minor">Minor version.</param>
     /// <param name="Patch">Patch version.</param>
-    public RsmcVersion(byte Major, byte Minor, ushort Patch) : this(((uint)Major << 24) | ((uint)Minor << 16) | (uint)Patch) {}
+    public RsmcVersion(byte Major, byte Minor, ushort Patch)
+        : this(((uint)Major << 24) | ((uint)Minor << 16) | (uint)Patch)
+    {
+    }
 
     /// <summary>
     /// Determines whether the left version is lower than the right one.
@@ -435,5 +444,4 @@ public readonly record struct RsmcVersion(uint Encoded)
     /// </summary>
     /// <returns>Human-readable version tag.</returns>
     public override string ToString() => $"v{Major}.{Minor}.{Patch}";
-
 }

@@ -42,11 +42,15 @@ public class RsmcIntegrationTest
     [Fact]
     public void GetValidMoves_BlackPlayerHasNoMoves_Return0()
     {
-        var board = new Board(new BoardCell[,]{
+        var board = new Board(new BoardCell[,]
+        {
             { 0, 0, 0, 0, BoardCell.White, BoardCell.White, BoardCell.White, BoardCell.White },
             { 0, 0, 0, 0, 0, 0, 0, BoardCell.White },
             { 0, 0, 0, 0, 0, 0, 0, BoardCell.White },
-            { BoardCell.Black, BoardCell.Black, BoardCell.Black, BoardCell.Black, BoardCell.Black, BoardCell.Black, BoardCell.White, BoardCell.White },
+            {
+                BoardCell.Black, BoardCell.Black, BoardCell.Black, BoardCell.Black, BoardCell.Black, BoardCell.Black,
+                BoardCell.White, BoardCell.White
+            },
             { 0, 0, 0, BoardCell.Black, BoardCell.Black, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -204,12 +208,15 @@ public class RsmcIntegrationTest
     [Fact]
     public void GetGameState_PlayersDontHaveMovesAndDraw_ReturnDrawAndValidScore()
     {
-        var board = new Board(new BoardCell[,]{
+        var board = new Board(new BoardCell[,]
+        {
             { 0, 0, 0, 0, BoardCell.White, BoardCell.White, BoardCell.White, BoardCell.White },
             { 0, 0, 0, 0, 0, 0, 0, BoardCell.White },
             { 0, 0, 0, 0, 0, 0, 0, BoardCell.White },
-            { BoardCell.Black, BoardCell.Black, BoardCell.Black, BoardCell.Black,
-            BoardCell.Black, BoardCell.Black, BoardCell.White, BoardCell.White },
+            {
+                BoardCell.Black, BoardCell.Black, BoardCell.Black, BoardCell.Black,
+                BoardCell.Black, BoardCell.Black, BoardCell.White, BoardCell.White
+            },
             { 0, 0, 0, BoardCell.Black, BoardCell.Black, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -224,7 +231,8 @@ public class RsmcIntegrationTest
     [Fact]
     public void GetGameState_PlayerDontHaveMovesAndWhiteWin_ReturnWhiteWinAndValidScore()
     {
-        var board = new Board(new BoardCell[,]{
+        var board = new Board(new BoardCell[,]
+        {
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -243,7 +251,8 @@ public class RsmcIntegrationTest
     [Fact]
     public void GetGameState_FullBoardBlackWin_ReturnBlackWinAndValidScore()
     {
-        var board = new Board(new BoardCell[,]{
+        var board = new Board(new BoardCell[,]
+        {
             {
                 BoardCell.Black,
                 BoardCell.Black,
