@@ -1,0 +1,56 @@
+name: Load rsmc binary
+on:
+  workflow_dispatch: 
+    inputs: 
+      tag:
+        description: 'Enter valid tag of rsmc release (e.g. v1.2.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  
+jobs:
+  load-binaries:
+    runs-on: ubuntu-latest
+    env: 
+      TAG: ${{ github.event.inputs.tag }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      
+      - name: Create branch
+        run: |
+          BRANCH_NAME="ci-load-rsmc-$(date +%s)"
+          git switch -c "$BRANCH_NAME"
+          echo "BRANCH_NAME=$BRANCH_NAME" >> $GITHUB_ENV
+        
+      - name: Download archive
+        run: gh release download "$TAG" -R 01eksa/rsmc -p nuget.tar.gz
+      
+      - name: Extract archive
+        run: tar -xzvf nuget.tar.gz && rm -f nuget.tar.gz
+      
+      - name: Move binaries
+        run: rm -rf src/RsmcSharp/runtimes && mv runtimes/ src/RsmcSharp/
+        
+      - name: Check for changes
+        run: test -n "$(git status --porcelain)"
+        
+      - name: Apply changes
+        run: | 
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add . 
+          git commit -m "chore: update rsmc binaries to $TAG" 
+          git push -u origin "$BRANCH_NAME"
+        
+      - name: Create PR
+        run: | 
+          gh pr create \
+          --base main \
+          --head "$BRANCH_NAME" \
+          --title "Update rsmc binaries to $TAG" \
+          --body "This PR was created by automated workflow."
