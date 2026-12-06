@@ -13,12 +13,6 @@ public class InvalidCoordsException(string message = "", Exception? inner = null
     : RsmcException(message, inner);
 
 /// <summary>
-/// Thrown when an impossible move is attempted.
-/// </summary>
-public class InvalidMoveException(string message = "", Exception? inner = null)
-    : RsmcException(message, inner);
-
-/// <summary>
 /// Thrown when the version of the native library is not supported.
 /// </summary>
 public class UnsupportedVersionException(string message = "", Exception? inner = null)
