@@ -12,7 +12,7 @@ namespace RsmcSharp;
 /// </remarks>
 /// <param name="bitmap">Bit map stored as <see cref="ulong"/>.</param>
 [StructLayout(LayoutKind.Sequential)]
-public struct BitMap(ulong bitmap)
+public struct BitMap(ulong bitmap) : IEquatable<BitMap>
 {
     /// <summary>
     /// Bit map stored as <see cref="ulong"/>.
@@ -23,13 +23,75 @@ public struct BitMap(ulong bitmap)
     /// Implicit conversion to <see cref="ulong"/>.
     /// </summary>
     /// <param name="bitmap"><see cref="BitMap"/> to convert.</param>
+    /// <returns>The underlying <see cref="ulong"/> value.</returns>
     public static implicit operator ulong(BitMap bitmap) => bitmap.Value;
 
     /// <summary>
     /// Implicit conversion from <see cref="ulong"/>.
     /// </summary>
     /// <param name="bitmap">Bit map stored as <see cref="ulong"/>.</param>
+    /// <returns>A new <see cref="BitMap"/> with the specified value.</returns>
     public static implicit operator BitMap(ulong bitmap) => new(bitmap);
+
+    /// <summary>
+    /// Indicates whether this instance is equal to another <see cref="BitMap"/>.
+    /// </summary>
+    /// <param name="other">The <see cref="BitMap"/> to compare with this instance.</param>
+    /// <returns>
+    /// <see langword="true"/> if <paramref name="other"/> has the same value as this instance;
+    /// otherwise, <see langword="false"/>.
+    /// </returns>
+    public bool Equals(BitMap other)
+    {
+        return Value == other.Value;
+    }
+
+    /// <summary>
+    /// Returns a value indicating whether this instance is equal to a specified object.
+    /// </summary>
+    /// <param name="obj">An object to compare to this instance.</param>
+    /// <returns>
+    /// <see langword="true"/> if <paramref name="obj"/> is a <see cref="BitMap"/> with the same value as this instance;
+    /// otherwise, <see langword="false"/>.
+    /// </returns>
+    public override bool Equals(object? obj)
+    {
+        return obj is BitMap other && Equals(other);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return Value.GetHashCode();
+    }
+
+    /// <summary>
+    /// Determines whether two specified <see cref="BitMap"/> instances are equal.
+    /// </summary>
+    /// <param name="left">The first <see cref="BitMap"/> to compare.</param>
+    /// <param name="right">The second <see cref="BitMap"/> to compare.</param>
+    /// <returns>
+    /// <see langword="true"/> if <paramref name="left"/> and <paramref name="right"/> have the same value;
+    /// otherwise, <see langword="false"/>.
+    /// </returns>
+    public static bool operator ==(BitMap left, BitMap right)
+    {
+        return left.Equals(right);
+    }
+
+    /// <summary>
+    /// Determines whether two specified <see cref="BitMap"/> instances are not equal.
+    /// </summary>
+    /// <param name="left">The first <see cref="BitMap"/> to compare.</param>
+    /// <param name="right">The second <see cref="BitMap"/> to compare.</param>
+    /// <returns>
+    /// <see langword="true"/> if <paramref name="left"/> and <paramref name="right"/> have different values;
+    /// otherwise, <see langword="false"/>.
+    /// </returns>
+    public static bool operator !=(BitMap left, BitMap right)
+    {
+        return !(left == right);
+    }
 }
 
 /// <summary>
