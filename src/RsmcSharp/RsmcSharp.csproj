@@ -5,15 +5,19 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <DebugType>embedded</DebugType>
         
         <PackageId>RsmcSharp</PackageId>
         <Version>1.2.0-alpha.1</Version>
         <Authors>01eksa</Authors>
         <Description>Fast and simple Reversi stateless model. C# wrapper over rsmc v1.2.0 (see https://github.com/01eksa/rsmc).</Description>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/01eksa/RsmcSharp</PackageProjectUrl>
         <RepositoryUrl>https://github.com/01eksa/RsmcSharp.git</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <RootNamespace>RsmcSharp</RootNamespace>
+        <PackageTags>reversi othello bitboard board-game game rsmc pinvoke native</PackageTags>
     </PropertyGroup>
     
     <ItemGroup>
