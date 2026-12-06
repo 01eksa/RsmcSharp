@@ -190,7 +190,8 @@ public class RsmcIntegrationTest
     [InlineData(0b0101ul)]
     [InlineData(0b10000000001ul)]
     [InlineData(0xF3FFFFFFul)]
-    [InlineData(540672)]
+    [InlineData(540672)] // (2, 3) and (3, 2)
+    [InlineData(524289)] // (2, 3) and (0, 0)
     public void IsMoveValid_StartPositionBlackPlayerInvalidMoveMask_ReturnFalse(ulong moveMask)
     {
         var move = new BitMask(moveMask);
