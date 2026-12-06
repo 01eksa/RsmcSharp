@@ -133,7 +133,7 @@ public static partial class Rsmc
     /// <param name="board">The <see cref="Board"/> to check.</param>
     /// <param name="move">The <see cref="BitMask"/> of the cell of the proposed move.</param>
     /// <param name="player">The <see cref="Player"/> attempting the move.</param>
-    /// <returns><c>true</c> if the move is valid; otherwise, <c>false</c>.</returns>
+    /// <returns><c>true</c> if bitmask contains only one move and the move is valid; otherwise, <c>false</c>.</returns>
     public static bool IsMoveValid(Board board, BitMask move, Player player)
     {
         return BitOperations.IsPow2(move) && rsmc_is_move_valid(board, move, player);
