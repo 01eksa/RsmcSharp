@@ -6,7 +6,7 @@
         <Nullable>enable</Nullable>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <DebugType>embedded</DebugType>
-        
+
         <PackageId>RsmcSharp</PackageId>
         <Version>1.2.0-alpha.1</Version>
         <Authors>01eksa</Authors>
@@ -19,36 +19,41 @@
         <RootNamespace>RsmcSharp</RootNamespace>
         <PackageTags>reversi othello bitboard board-game game rsmc pinvoke native</PackageTags>
     </PropertyGroup>
-    
+
     <ItemGroup>
         <None Include="runtimes/win-x64/native/rsmc.dll"
               Pack="true"
               PackagePath="runtimes/win-x64/native/"
-              CopyToOutputDirectory="PreserveNewest" />
+              CopyToOutputDirectory="PreserveNewest"/>
 
         <None Include="runtimes/linux-x64/native/librsmc.so"
               Pack="true"
               PackagePath="runtimes/linux-x64/native/"
-              CopyToOutputDirectory="PreserveNewest" />
-        
+              CopyToOutputDirectory="PreserveNewest"/>
+
         <None Include="runtimes/win-arm64/native/rsmc.dll"
               Pack="true"
               PackagePath="runtimes/win-arm64/native/"
-              CopyToOutputDirectory="PreserveNewest" />
+              CopyToOutputDirectory="PreserveNewest"/>
 
         <None Include="runtimes/linux-arm64/native/librsmc.so"
               Pack="true"
               PackagePath="runtimes/linux-arm64/native/"
-              CopyToOutputDirectory="PreserveNewest" />
+              CopyToOutputDirectory="PreserveNewest"/>
 
         <None Include="runtimes/osx-arm64/native/librsmc.dylib"
               Pack="true"
               PackagePath="runtimes/osx-arm64/native/"
-              CopyToOutputDirectory="PreserveNewest" />
+              CopyToOutputDirectory="PreserveNewest"/>
 
         <None Include="runtimes/osx-x64/native/librsmc.dylib"
               Pack="true"
               PackagePath="runtimes/osx-x64/native/"
-              CopyToOutputDirectory="PreserveNewest" />
+              CopyToOutputDirectory="PreserveNewest"/>
+    </ItemGroup>
+
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="RsmcSharp.Tests"/>
     </ItemGroup>
 </Project>

@@ -5,7 +5,7 @@ public class RsmcIntegrationTest
     [Fact]
     public void LoadLibrary_VersionIsCorrect()
     {
-        Assert.True(Rsmc.MinimalVersion <= Rsmc.RsmcVersion);
+        Assert.True(Rsmc.MinimalVersion <= Rsmc.NativeVersion);
     }
 
     [Fact]
@@ -30,12 +30,12 @@ public class RsmcIntegrationTest
     [Fact]
     public void GetValidMoves_StartPositionBlackPlayer_MovesAreValid()
     {
-        Coords[] expected = [new(2, 3), new(3, 2), new(4, 5), new(5, 4)];
+        BitCell[] expected = [new(2, 3), new(3, 2), new(4, 5), new(5, 4)];
         var actual = Rsmc.GetValidMoves(Rsmc.StartPosition, Player.Black);
 
         foreach (var move in expected)
         {
-            Assert.NotEqual(0ul, actual & new BitMask(move.X, move.Y));
+            Assert.True(actual.Contains(move));
         }
     }
 
@@ -56,7 +56,7 @@ public class RsmcIntegrationTest
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
         });
-        var expected = new BitMap(0);
+        var expected = new BitBoard(0);
         var actual = Rsmc.GetValidMoves(board, Player.Black);
 
         Assert.Equal(expected, actual);
@@ -65,7 +65,7 @@ public class RsmcIntegrationTest
     [Fact]
     public void GetValidMoves_InvalidPlayer_Return0()
     {
-        var expected = new BitMap(0);
+        var expected = new BitBoard(0);
         var actual = Rsmc.GetValidMoves(Rsmc.StartPosition, (Player)100);
 
         Assert.Equal(expected, actual);
@@ -75,7 +75,7 @@ public class RsmcIntegrationTest
     public void ApplyMove_ValidMoveStartPositionBlackPlayer_MoveAppliedCorrectly()
     {
         var before = Rsmc.StartPosition;
-        var move = new BitMask(2, 3);
+        var move = new BitCell(2, 3);
         var after = Rsmc.ApplyMove(before, move, Player.Black);
         var expected = new Board(new BoardCell[,]
         {
@@ -104,7 +104,7 @@ public class RsmcIntegrationTest
     [InlineData(4, 3)]
     public void ApplyMove_InvalidMove_NoChanges(int x, int y)
     {
-        var mask = new BitMask(x, y);
+        var mask = new BitCell(x, y);
         var expected = Rsmc.StartPosition;
         var actual = Rsmc.ApplyMove(Rsmc.StartPosition, mask, Player.Black);
 
@@ -115,20 +115,8 @@ public class RsmcIntegrationTest
     public void ApplyMove_InvalidPlayer_NoChanges()
     {
         var before = Rsmc.StartPosition;
-        var move = new BitMask(2, 3);
+        var move = new BitCell(2, 3);
         var after = Rsmc.ApplyMove(before, move, (Player)100);
-
-        Assert.Equal(before, after);
-    }
-
-    [Theory]
-    [InlineData(0b0101ul)]
-    [InlineData(0b10000000001ul)]
-    [InlineData(0xF3FFFFFFul)]
-    public void ApplyMove_InvalidMoveMask_NoChanges(ulong moveMask)
-    {
-        var before = Rsmc.StartPosition;
-        var after = Rsmc.ApplyMove(before, new BitMask(moveMask), Player.Black);
 
         Assert.Equal(before, after);
     }
@@ -160,7 +148,7 @@ public class RsmcIntegrationTest
     [InlineData(5, 4)]
     public void IsMoveValid_StartPositionBlackPlayer_ReturnTrue(sbyte x, sbyte y)
     {
-        var move = new BitMask(x, y);
+        var move = new BitCell(x, y);
         Assert.True(Rsmc.IsMoveValid(Rsmc.StartPosition, move, Player.Black));
     }
 
@@ -171,7 +159,7 @@ public class RsmcIntegrationTest
     [InlineData(5, 4)]
     public void IsMoveValid_StartPositionWhitePlayer_ReturnFalse(sbyte x, sbyte y)
     {
-        var move = new BitMask(x, y);
+        var move = new BitCell(x, y);
         Assert.False(Rsmc.IsMoveValid(Rsmc.StartPosition, move, Player.White));
     }
 
@@ -182,20 +170,8 @@ public class RsmcIntegrationTest
     [InlineData(5, 4)]
     public void IsMoveValid_StartPositionInvalidPlayer_ReturnFalse(sbyte x, sbyte y)
     {
-        var move = new BitMask(x, y);
+        var move = new BitCell(x, y);
         Assert.False(Rsmc.IsMoveValid(Rsmc.StartPosition, move, (Player)100));
-    }
-
-    [Theory]
-    [InlineData(0b0101ul)]
-    [InlineData(0b10000000001ul)]
-    [InlineData(0xF3FFFFFFul)]
-    [InlineData(67633152)] // (2, 3) and (3, 2)
-    [InlineData(524289)] // (3, 2) and (0, 0)
-    public void IsMoveValid_StartPositionBlackPlayerInvalidMoveMask_ReturnFalse(ulong moveMask)
-    {
-        var move = new BitMask(moveMask);
-        Assert.False(Rsmc.IsMoveValid(Rsmc.StartPosition, move, Player.Black));
     }
 
     [Fact]

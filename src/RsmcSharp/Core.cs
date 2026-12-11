@@ -1,47 +1,117 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Collections;
+using System.Numerics;
+using System.Runtime.InteropServices;
 
 namespace RsmcSharp;
 
 /// <summary>
-/// Set of board cells stored as a 64-bit integer. Mirrors <c>RsmcBitMap</c> from the native library.
+/// A set of up to 64 board cells stored as a <see cref="ulong"/>. Mirrors <c>RsmcBitMap</c> from the native library.
+/// Typically used to represent a position (cells occupied by one player) or a set of possible moves.
 /// </summary>
 /// <remarks>
 /// Bit <c>i</c> corresponds to the cell with <c>x = i % <see cref="Board.Size"/></c> and
 /// <c>y = i / <see cref="Board.Size"/></c>, so cell (0, 0) is the least significant bit.
-/// Unlike <see cref="BitMask"/>, which normally marks a single cell, a <see cref="BitMap"/> may contain any number of cells.
+/// Unlike <see cref="BitCell"/>, which marks a single cell, a <see cref="BitBoard"/> may contain any number of cells.
 /// </remarks>
-/// <param name="bitmap">Bit map stored as <see cref="ulong"/>.</param>
+/// <param name="bits">Bitboard stored as <see cref="ulong"/>.</param>
 [StructLayout(LayoutKind.Sequential)]
-public struct BitMap(ulong bitmap) : IEquatable<BitMap>
+public readonly struct BitBoard(ulong bits) : IEquatable<BitBoard>, IEnumerable<BitCell>
 {
     /// <summary>
-    /// Bit map stored as <see cref="ulong"/>.
+    /// Bitboard stored as <see cref="ulong"/>.
     /// </summary>
-    public ulong Value { get; set; } = bitmap;
+    public ulong Value { get; } = bits;
+
+    /// <summary>
+    /// Check if <see cref="BitBoard"/> is empty.
+    /// </summary>
+    public bool IsEmpty => Value == 0;
+
+    /// <summary>
+    /// Get count of bits set.
+    /// </summary>
+    public int Count => BitOperations.PopCount(Value);
+
+    /// <summary>
+    /// Determines whether the specified cell is set on this bitboard.
+    /// </summary>
+    /// <param name="bitCell">The cell to look for. <c>default(BitCell)</c> is never contained.</param>
+    /// <returns><see langword="true"/> if the cell is set on this bitboard; otherwise, <see langword="false"/>.</returns>
+    public bool Contains(BitCell bitCell) => (Value & bitCell) != 0;
+
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        return $"BitBoard(0x{Value:X})";
+    }
+
+    // Type conversions
 
     /// <summary>
     /// Implicit conversion to <see cref="ulong"/>.
     /// </summary>
-    /// <param name="bitmap"><see cref="BitMap"/> to convert.</param>
+    /// <param name="bitboard"><see cref="BitBoard"/> to convert.</param>
     /// <returns>The underlying <see cref="ulong"/> value.</returns>
-    public static implicit operator ulong(BitMap bitmap) => bitmap.Value;
+    public static implicit operator ulong(BitBoard bitboard) => bitboard.Value;
 
     /// <summary>
     /// Implicit conversion from <see cref="ulong"/>.
     /// </summary>
-    /// <param name="bitmap">Bit map stored as <see cref="ulong"/>.</param>
-    /// <returns>A new <see cref="BitMap"/> with the specified value.</returns>
-    public static implicit operator BitMap(ulong bitmap) => new(bitmap);
+    /// <param name="bitboard">Bitboard stored as <see cref="ulong"/>.</param>
+    /// <returns>A new <see cref="BitBoard"/> with the specified value.</returns>
+    public static implicit operator BitBoard(ulong bitboard) => new(bitboard);
 
     /// <summary>
-    /// Indicates whether this instance is equal to another <see cref="BitMap"/>.
+    /// Implicit conversion from <see cref="BitCell"/>.
     /// </summary>
-    /// <param name="other">The <see cref="BitMap"/> to compare with this instance.</param>
+    /// <param name="cell"><see cref="BitCell"/> to convert.</param>
+    /// <returns>A new <see cref="BitBoard"/> with the specified value.</returns>
+    public static implicit operator BitBoard(BitCell cell) => new(cell.Value);
+
+    // Bit operators
+
+    /// <summary>
+    /// Computes the union of two boards: a cell is set if it is set in either operand.
+    /// </summary>
+    /// <param name="left">The first board.</param>
+    /// <param name="right">The second board.</param>
+    /// <returns>A <see cref="BitBoard"/> with every cell that is set in <paramref name="left"/> or <paramref name="right"/>.</returns>
+    public static BitBoard operator |(BitBoard left, BitBoard right) => new(left.Value | right.Value);
+
+    /// <summary>
+    /// Computes the intersection of two boards: a cell is set only if it is set in both operands.
+    /// </summary>
+    /// <param name="left">The first board.</param>
+    /// <param name="right">The second board.</param>
+    /// <returns>A <see cref="BitBoard"/> with every cell that is set in both <paramref name="left"/> and <paramref name="right"/>.</returns>
+    public static BitBoard operator &(BitBoard left, BitBoard right) => new(left.Value & right.Value);
+
+    /// <summary>
+    /// Computes the symmetric difference of two boards: a cell is set if it is set in exactly one operand.
+    /// </summary>
+    /// <param name="left">The first board.</param>
+    /// <param name="right">The second board.</param>
+    /// <returns>A <see cref="BitBoard"/> with every cell that is set in <paramref name="left"/> or <paramref name="right"/>, but not in both.</returns>
+    public static BitBoard operator ^(BitBoard left, BitBoard right) => new(left.Value ^ right.Value);
+
+    /// <summary>
+    /// Computes the complement of a board: every set cell becomes unset and every unset cell becomes set.
+    /// </summary>
+    /// <param name="bitboard">The board to invert.</param>
+    /// <returns>A <see cref="BitBoard"/> with every cell that is not set in <paramref name="bitboard"/>.</returns>
+    public static BitBoard operator ~(BitBoard bitboard) => new(~bitboard.Value);
+
+    // IEquatable and related
+
+    /// <summary>
+    /// Indicates whether this instance is equal to another <see cref="BitBoard"/>.
+    /// </summary>
+    /// <param name="other">The <see cref="BitBoard"/> to compare with this instance.</param>
     /// <returns>
     /// <see langword="true"/> if <paramref name="other"/> has the same value as this instance;
     /// otherwise, <see langword="false"/>.
     /// </returns>
-    public bool Equals(BitMap other)
+    public bool Equals(BitBoard other)
     {
         return Value == other.Value;
     }
@@ -51,12 +121,12 @@ public struct BitMap(ulong bitmap) : IEquatable<BitMap>
     /// </summary>
     /// <param name="obj">An object to compare to this instance.</param>
     /// <returns>
-    /// <see langword="true"/> if <paramref name="obj"/> is a <see cref="BitMap"/> with the same value as this instance;
+    /// <see langword="true"/> if <paramref name="obj"/> is a <see cref="BitBoard"/> with the same value as this instance;
     /// otherwise, <see langword="false"/>.
     /// </returns>
     public override bool Equals(object? obj)
     {
-        return obj is BitMap other && Equals(other);
+        return obj is BitBoard other && Equals(other);
     }
 
     /// <inheritdoc/>
@@ -66,84 +136,218 @@ public struct BitMap(ulong bitmap) : IEquatable<BitMap>
     }
 
     /// <summary>
-    /// Determines whether two specified <see cref="BitMap"/> instances are equal.
+    /// Determines whether two specified <see cref="BitBoard"/> instances are equal.
     /// </summary>
-    /// <param name="left">The first <see cref="BitMap"/> to compare.</param>
-    /// <param name="right">The second <see cref="BitMap"/> to compare.</param>
+    /// <param name="left">The first <see cref="BitBoard"/> to compare.</param>
+    /// <param name="right">The second <see cref="BitBoard"/> to compare.</param>
     /// <returns>
     /// <see langword="true"/> if <paramref name="left"/> and <paramref name="right"/> have the same value;
     /// otherwise, <see langword="false"/>.
     /// </returns>
-    public static bool operator ==(BitMap left, BitMap right)
+    public static bool operator ==(BitBoard left, BitBoard right)
     {
         return left.Equals(right);
     }
 
     /// <summary>
-    /// Determines whether two specified <see cref="BitMap"/> instances are not equal.
+    /// Determines whether two specified <see cref="BitBoard"/> instances are not equal.
     /// </summary>
-    /// <param name="left">The first <see cref="BitMap"/> to compare.</param>
-    /// <param name="right">The second <see cref="BitMap"/> to compare.</param>
+    /// <param name="left">The first <see cref="BitBoard"/> to compare.</param>
+    /// <param name="right">The second <see cref="BitBoard"/> to compare.</param>
     /// <returns>
     /// <see langword="true"/> if <paramref name="left"/> and <paramref name="right"/> have different values;
     /// otherwise, <see langword="false"/>.
     /// </returns>
-    public static bool operator !=(BitMap left, BitMap right)
+    public static bool operator !=(BitBoard left, BitBoard right)
     {
         return !(left == right);
     }
+
+    // IEnumerable
+
+    /// <summary>
+    /// Enumerates the cells of a <see cref="BitBoard"/> from the least significant bit,
+    /// that is row by row starting at (0, 0).
+    /// </summary>
+    public struct BitCellEnumerator : IEnumerator<BitCell>
+    {
+        private ulong _remaining;
+
+        /// <summary>
+        /// Gets the <see cref="BitCell"/> at the current position of the enumerator.
+        /// </summary>
+        public BitCell Current { get; private set; }
+
+        readonly object IEnumerator.Current => Current;
+
+        /// <summary>Initializes a new enumerator over the set bits of <paramref name="remaining"/>.</summary>
+        /// <param name="remaining">The bitboard value to enumerate.</param>
+        internal BitCellEnumerator(ulong remaining)
+        {
+            _remaining = remaining;
+        }
+
+        /// <summary>
+        /// Advances the enumerator to the next set cell.
+        /// </summary>
+        /// <returns>
+        /// <see langword="true"/> if the enumerator was successfully advanced to the next cell;
+        /// <see langword="false"/> if the enumerator has passed the end of the bitboard.
+        /// </returns>
+        public bool MoveNext()
+        {
+            if (_remaining == 0) return false;
+            var temp = _remaining & (_remaining - 1);
+            Current = new BitCell(_remaining ^ temp);
+            _remaining = temp;
+            return true;
+        }
+
+        /// <inheritdoc/>
+        public readonly void Dispose()
+        {
+        }
+
+        /// <summary>
+        /// This operation is not supported. <see cref="BitCellEnumerator"/> cannot be reset.
+        /// </summary>
+        /// <exception cref="NotSupportedException">Always thrown.</exception>
+        public readonly void Reset()
+        {
+            throw new NotSupportedException();
+        }
+    }
+
+    /// <summary>
+    /// Returns an enumerator that iterates through the set cells of this <see cref="BitBoard"/>.
+    /// Cells are returned from the least significant bit, that is row by row starting at (0, 0).
+    /// </summary>
+    /// <returns>A <see cref="BitCellEnumerator"/> for this <see cref="BitBoard"/>.</returns>
+    public BitCellEnumerator GetEnumerator() => new(Value);
+
+    IEnumerator<BitCell> IEnumerable<BitCell>.GetEnumerator() => GetEnumerator();
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
 
 /// <summary>
-/// Mask that identifies a board cell (typically exactly one bit is set). Mirrors <c>RsmcBitMask</c> from the native library.
+/// Identifies a single board cell: either exactly one bit is set, or zero (the value of <c>default</c>), which means no cell.
+/// Mirrors <c>RsmcBitMask</c> from the native library.
 /// </summary>
-/// <remarks>
-/// The bit layout is the same as in <see cref="BitMap"/>: the bit index of a cell is <c>y * <see cref="Board.Size"/> + x</c>.
-/// </remarks>
 [StructLayout(LayoutKind.Sequential)]
-public readonly struct BitMask
+public readonly struct BitCell : IEquatable<BitCell>
 {
     /// <summary>
     /// Bit mask stored as <see cref="ulong"/>.
     /// </summary>
-    public ulong Value { get; init; }
+    public ulong Value { get; }
 
     /// <summary>
-    /// Creates a <see cref="BitMask"/> from a raw <see cref="ulong"/> value. The value is not validated.
+    /// Creates a <see cref="BitCell"/> from a raw <see cref="ulong"/> value.
     /// </summary>
-    /// <param name="mask">Bit mask stored as <see cref="ulong"/>.</param>
-    public BitMask(ulong mask)
+    /// <param name="bits">Zero, or a value with exactly one bit set.</param>
+    /// <exception cref="ArgumentException"><paramref name="bits"/> has more than one bit set.</exception>
+    public BitCell(ulong bits)
     {
-        Value = mask;
+        if (BitOperations.PopCount(bits) > 1)
+        {
+            throw new ArgumentException($"0x{bits:X} has more than one bit set.", nameof(bits));
+        }
+
+        Value = bits;
     }
 
     /// <summary>
-    /// Creates a <see cref="BitMask"/> with a single bit set for the cell at the given coordinates.
+    /// Creates a <see cref="BitCell"/> with a single bit set for the cell at the given coordinates.
     /// </summary>
     /// <param name="x">Column (X coordinate).</param>
     /// <param name="y">Row (Y coordinate).</param>
-    /// <exception cref="InvalidCoordsException">
-    /// <paramref name="x"/> or <paramref name="y"/> is outside <see cref="Board.MinCoord"/>..<see cref="Board.MaxCoord"/>.
+    /// <exception cref="ArgumentException">
+    /// <paramref name="x"/> or <paramref name="y"/> is outside [0, <see cref="Board.Size"/>).
     /// </exception>
-    public BitMask(int x, int y)
+    public BitCell(int x, int y)
     {
-        if ((uint)y > Board.MaxCoord || (uint)x > Board.MaxCoord)
-            throw new InvalidCoordsException($"Coords must be in {Board.MinCoord}..{Board.MaxCoord}");
+        if ((uint)x >= Board.Size)
+            throw new ArgumentException($"x={x} must be in [0, {Board.Size - 1}]", nameof(x));
+        if ((uint)y >= Board.Size)
+            throw new ArgumentException($"y={y} must be in [0, {Board.Size - 1}]", nameof(y));
         var index = y * Board.Size + x;
         Value = 1ul << index;
     }
 
-    /// <summary>
-    /// Implicit conversion to <see cref="ulong"/>.
-    /// </summary>
-    /// <param name="mask"><see cref="BitMask"/> to convert.</param>
-    public static implicit operator ulong(BitMask mask) => mask.Value;
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        return $"BitCell(0x{Value:X})";
+    }
+
+    // Type conversions
+
+    /// <summary>Implicit conversion to <see cref="ulong"/>.</summary>
+    /// <param name="bitCell"><see cref="BitCell"/> to convert.</param>
+    /// <returns>The underlying <see cref="ulong"/> value.</returns>
+    public static implicit operator ulong(BitCell bitCell) => bitCell.Value;
+
+    // IEquatable and related
 
     /// <summary>
-    /// Implicit conversion from <see cref="ulong"/>.
+    /// Indicates whether this instance is equal to another <see cref="BitCell"/>.
     /// </summary>
-    /// <param name="value">Bit mask stored as <see cref="ulong"/>.</param>
-    public static implicit operator BitMask(ulong value) => new(value);
+    /// <param name="other">The <see cref="BitCell"/> to compare with this instance.</param>
+    /// <returns>
+    /// <see langword="true"/> if <paramref name="other"/> has the same value as this instance;
+    /// otherwise, <see langword="false"/>.
+    /// </returns>
+    public bool Equals(BitCell other)
+    {
+        return Value == other.Value;
+    }
+
+    /// <summary>
+    /// Returns a value indicating whether this instance is equal to a specified object.
+    /// </summary>
+    /// <param name="obj">An object to compare to this instance.</param>
+    /// <returns>
+    /// <see langword="true"/> if <paramref name="obj"/> is a <see cref="BitCell"/> with the same value as this instance;
+    /// otherwise, <see langword="false"/>.
+    /// </returns>
+    public override bool Equals(object? obj)
+    {
+        return obj is BitCell other && Equals(other);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return Value.GetHashCode();
+    }
+
+    /// <summary>
+    /// Determines whether two specified <see cref="BitCell"/> instances are equal.
+    /// </summary>
+    /// <param name="left">The first <see cref="BitCell"/> to compare.</param>
+    /// <param name="right">The second <see cref="BitCell"/> to compare.</param>
+    /// <returns>
+    /// <see langword="true"/> if <paramref name="left"/> and <paramref name="right"/> have the same value;
+    /// otherwise, <see langword="false"/>.
+    /// </returns>
+    public static bool operator ==(BitCell left, BitCell right)
+    {
+        return left.Equals(right);
+    }
+
+    /// <summary>
+    /// Determines whether two specified <see cref="BitCell"/> instances are not equal.
+    /// </summary>
+    /// <param name="left">The first <see cref="BitCell"/> to compare.</param>
+    /// <param name="right">The second <see cref="BitCell"/> to compare.</param>
+    /// <returns>
+    /// <see langword="true"/> if <paramref name="left"/> and <paramref name="right"/> have different value;
+    /// otherwise, <see langword="false"/>.
+    /// </returns>
+    public static bool operator !=(BitCell left, BitCell right)
+    {
+        return !(left == right);
+    }
 }
 
 /// <summary>
@@ -242,7 +446,7 @@ public enum BoardCell : byte
 /// <param name="BlackScore">Black player's score (number of black discs).</param>
 /// <param name="WhiteScore">White player's score (number of white discs).</param>
 [StructLayout(LayoutKind.Sequential)]
-public record struct PlayersScore(byte BlackScore, byte WhiteScore);
+public readonly record struct PlayersScore(byte BlackScore, byte WhiteScore);
 
 /// <summary>
 /// Represents the game state: score and status.
@@ -250,75 +454,41 @@ public record struct PlayersScore(byte BlackScore, byte WhiteScore);
 /// <param name="Score">Current score of both players.</param>
 /// <param name="GameStatus">Current status of the game.</param>
 [StructLayout(LayoutKind.Sequential)]
-public record struct GameState(PlayersScore Score, GameStatus GameStatus);
-
-/// <summary>
-/// Represents a position or an offset on the board.
-/// </summary>
-/// <remarks>
-/// <see cref="X"/> is the column and <see cref="Y"/> is the row.
-/// Values may be negative or outside the board (e.g. when used as direction offsets).
-/// The <c>+</c> and <c>-</c> operators operate component-wise and truncate the result to <see cref="sbyte"/>
-/// without overflow checks (unless the project is compiled with <c>checked</c>).
-/// </remarks>
-/// <param name="X">X coordinate (column).</param>
-/// <param name="Y">Y coordinate (row).</param>
-[StructLayout(LayoutKind.Sequential)]
-public record struct Coords(sbyte X, sbyte Y)
-{
-    /// <summary>
-    /// Adds two <see cref="Coords"/> instances component-wise.
-    /// </summary>
-    /// <param name="left">The base position.</param>
-    /// <param name="right">The offset to add.</param>
-    /// <returns>A new <see cref="Coords"/> representing the sum of the two coordinates.</returns>
-    public static Coords operator +(Coords left, Coords right)
-    {
-        return new Coords((sbyte)(left.X + right.X), (sbyte)(left.Y + right.Y));
-    }
-
-    /// <summary>
-    /// Subtracts one <see cref="Coords"/> instance from another component-wise.
-    /// </summary>
-    /// <param name="left">The base position.</param>
-    /// <param name="right">The offset to subtract.</param>
-    /// <returns>A new <see cref="Coords"/> representing the difference between the two coordinates.</returns>
-    public static Coords operator -(Coords left, Coords right)
-    {
-        return new Coords((sbyte)(left.X - right.X), (sbyte)(left.Y - right.Y));
-    }
-}
+public readonly record struct GameState(PlayersScore Score, GameStatus GameStatus);
 
 /// <summary>
 /// Represents the game board.
 /// </summary>
 /// <remarks>
-/// The board is stored as two <see cref="BitMap"/> values (black and white discs).
+/// The board is stored as two <see cref="BitBoard"/> values (black and white discs).
 /// Bit <c>y * <see cref="Size"/> + x</c> corresponds to the cell at column <c>x</c> and row <c>y</c>.
 /// </remarks>
 [StructLayout(LayoutKind.Sequential)]
-public record struct Board
+public readonly record struct Board
 {
     /// <summary>
-    /// <see cref="BitMap"/> that stores black discs.
+    /// <see cref="BitBoard"/> that stores black discs.
     /// </summary>
-    public BitMap Black { get; init; }
+    public BitBoard Black { get; }
 
     /// <summary>
-    /// <see cref="BitMap"/> that stores white discs.
+    /// <see cref="BitBoard"/> that stores white discs.
     /// </summary>
-    public BitMap White { get; init; }
+    public BitBoard White { get; }
+
 
     /// <summary>
-    /// Creates a <see cref="Board"/> from two bit maps.
+    /// Creates a <see cref="Board"/> from two bitboards.
     /// </summary>
-    /// <remarks>
-    /// The bit maps are not validated; they are expected not to overlap.
-    /// </remarks>
-    /// <param name="black"><see cref="BitMap"/> that stores black discs.</param>
-    /// <param name="white"><see cref="BitMap"/> that stores white discs.</param>
-    public Board(BitMap black, BitMap white)
+    /// <param name="black"><see cref="BitBoard"/> that stores black discs.</param>
+    /// <param name="white"><see cref="BitBoard"/> that stores white discs.</param>
+    /// <exception cref="ArgumentException"><paramref name="black"/> and <paramref name="white"/> have common cells.</exception>
+    public Board(BitBoard black, BitBoard white)
     {
+        if ((black & white) != 0)
+            throw new ArgumentException(
+                $"Bitboards must not overlap: {black} and {white} share cells 0x{(ulong)(black & white):X}."
+            );
         Black = black;
         White = white;
     }
@@ -326,20 +496,27 @@ public record struct Board
     /// <summary>
     /// Creates a <see cref="Board"/> from a two-dimensional array of cells.
     /// </summary>
+    /// <remarks>
+    /// Only for tests.
+    /// </remarks>
     /// <param name="cells">
     /// Cells of the board, indexed as <c>[row, column]</c> (that is, <c>[y, x]</c>).
     /// Both dimensions must be equal to <see cref="Size"/>.
     /// </param>
+    /// <exception cref="ArgumentNullException"><paramref name="cells"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">One of the dimensions doesn't match <see cref="Size"/>.</exception>
-    public Board(BoardCell[,] cells)
+    internal Board(BoardCell[,] cells)
     {
+        ArgumentNullException.ThrowIfNull(cells);
+
         if (cells.GetLength(0) != Size || cells.GetLength(1) != Size)
         {
-            throw new ArgumentOutOfRangeException();
+            throw new ArgumentException(
+                $"Expected size {Size}x{Size}, got {cells.GetLength(0)}x{cells.GetLength(1)}");
         }
 
-        BitMap black = 0;
-        BitMap white = 0;
+        BitBoard black = 0;
+        BitBoard white = 0;
 
 
         for (var y = 0; y < Size; y++)
@@ -349,10 +526,10 @@ public record struct Board
                 switch (cells[y, x])
                 {
                     case BoardCell.Black:
-                        black |= new BitMask(x, y);
+                        black |= new BitCell(x, y);
                         break;
                     case BoardCell.White:
-                        white |= new BitMask(x, y);
+                        white |= new BitCell(x, y);
                         break;
                     case BoardCell.Empty:
                     default:
@@ -371,39 +548,26 @@ public record struct Board
     public const int Size = 8;
 
     /// <summary>
-    /// Total number of cells.
+    /// Gets the contents of the specified cell.
     /// </summary>
-    public const int Area = Size * Size;
-
-    /// <summary>
-    /// Minimum valid coordinate (inclusive).
-    /// </summary>
-    public const int MinCoord = 0;
-
-    /// <summary>
-    /// Maximum valid coordinate (inclusive).
-    /// </summary>
-    public const int MaxCoord = MinCoord + Size - 1 - MinCoord;
-
-    /// <summary>
-    /// Gets the cell at the given row and column.
-    /// </summary>
-    /// <param name="row">Row (Y coordinate).</param>
-    /// <param name="col">Column (X coordinate).</param>
-    /// <returns>Contents of the cell: <see cref="BoardCell.Black"/>, <see cref="BoardCell.White"/> or <see cref="BoardCell.Empty"/>.</returns>
-    /// <exception cref="InvalidCoordsException">Thrown if any coordinate is outside <see cref="MinCoord"/>..<see cref="MaxCoord"/>.</exception>
-    public readonly BoardCell this[int row, int col]
+    /// <param name="cell">
+    /// The cell to look up. A default (zero) <see cref="BitCell"/> refers to no cell on the board,
+    /// so it is never occupied and is reported as <see cref="BoardCell.Empty"/>.
+    /// </param>
+    /// <returns>
+    /// <see cref="BoardCell.Black"/> or <see cref="BoardCell.White"/> if the cell holds a disc of that player;
+    /// otherwise <see cref="BoardCell.Empty"/>.
+    /// </returns>
+    public BoardCell this[BitCell cell]
     {
         get
         {
-            var mask = new BitMask(col, row);
-
-            if ((Black & mask) != 0)
+            if (Black.Contains(cell))
             {
                 return BoardCell.Black;
             }
 
-            if ((White & mask) != 0)
+            if (White.Contains(cell))
             {
                 return BoardCell.White;
             }
@@ -411,14 +575,6 @@ public record struct Board
             return BoardCell.Empty;
         }
     }
-
-    /// <summary>
-    /// Gets the cell at the given coordinates.
-    /// </summary>
-    /// <param name="coords">Position of the cell (<see cref="Coords.X"/> is the column, <see cref="Coords.Y"/> is the row).</param>
-    /// <returns>Contents of the cell: <see cref="BoardCell.Black"/>, <see cref="BoardCell.White"/> or <see cref="BoardCell.Empty"/>.</returns>
-    /// <exception cref="InvalidCoordsException">Thrown if any coordinate is outside <see cref="MinCoord"/>..<see cref="MaxCoord"/>.</exception>
-    public BoardCell this[Coords coords] => this[coords.Y, coords.X];
 }
 
 /// <summary>
@@ -431,20 +587,9 @@ public record struct Board
 /// <param name="Encoded">Version packed into <see cref="uint"/>.</param>
 public readonly record struct RsmcVersion(uint Encoded)
 {
-    /// <summary>
-    /// Major version.
-    /// </summary>
-    public byte Major => (byte)(Encoded >> 24);
-
-    /// <summary>
-    /// Minor version.
-    /// </summary>
-    public byte Minor => (byte)(Encoded >> 16);
-
-    /// <summary>
-    /// Patch version.
-    /// </summary>
-    public ushort Patch => (ushort)Encoded;
+    private const int MajorOffset = 24;
+    private const int MinorOffset = 16;
+    private const int PatchOffset = 0;
 
     /// <summary>
     /// Creates a <see cref="RsmcVersion"/> from Major, Minor and Patch values.
@@ -453,9 +598,24 @@ public readonly record struct RsmcVersion(uint Encoded)
     /// <param name="Minor">Minor version.</param>
     /// <param name="Patch">Patch version.</param>
     public RsmcVersion(byte Major, byte Minor, ushort Patch)
-        : this(((uint)Major << 24) | ((uint)Minor << 16) | (uint)Patch)
+        : this(((uint)Major << MajorOffset) | ((uint)Minor << MinorOffset) | ((uint)Patch << PatchOffset))
     {
     }
+
+    /// <summary>
+    /// Major version.
+    /// </summary>
+    public byte Major => (byte)(Encoded >> MajorOffset);
+
+    /// <summary>
+    /// Minor version.
+    /// </summary>
+    public byte Minor => (byte)(Encoded >> MinorOffset);
+
+    /// <summary>
+    /// Patch version.
+    /// </summary>
+    public ushort Patch => (ushort)(Encoded >> PatchOffset);
 
     /// <summary>
     /// Determines whether the left version is lower than the right one.
