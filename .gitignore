@@ -51,3 +51,7 @@ nunit-*.xml
 .idea/
 .vs/
 .vscode/
+
+# DocFX generated
+docfx/_site/
+docfx/api/
