@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -196,7 +196,11 @@ public readonly struct BitBoard(ulong bits) : IEquatable<BitBoard>, IEnumerable<
         /// </returns>
         public bool MoveNext()
         {
-            if (_remaining == 0) return false;
+            if (_remaining == 0)
+            {
+                return false;
+            }
+
             var temp = _remaining & (_remaining - 1);
             Current = new BitCell(_remaining ^ temp);
             _remaining = temp;
@@ -267,9 +271,15 @@ public readonly struct BitCell : IEquatable<BitCell>
     public BitCell(int x, int y)
     {
         if ((uint)x >= Board.Size)
+        {
             throw new ArgumentException($"x={x} must be in [0, {Board.Size - 1}]", nameof(x));
+        }
+
         if ((uint)y >= Board.Size)
+        {
             throw new ArgumentException($"y={y} must be in [0, {Board.Size - 1}]", nameof(y));
+        }
+
         var index = y * Board.Size + x;
         Value = 1ul << index;
     }
@@ -486,9 +496,12 @@ public readonly record struct Board
     public Board(BitBoard black, BitBoard white)
     {
         if ((black & white) != 0)
+        {
             throw new ArgumentException(
                 $"Bitboards must not overlap: {black} and {white} share cells 0x{(ulong)(black & white):X}."
             );
+        }
+
         Black = black;
         White = white;
     }

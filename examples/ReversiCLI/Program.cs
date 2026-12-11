@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Globalization;
 using System.Numerics;
 using System.Text;
@@ -67,7 +67,10 @@ internal static class Program
 
             var move = new BitCell(x, y);
             if (validMoves.Contains(move))
+            {
                 return move;
+            }
+
             Console.WriteLine("Invalid move!");
         }
     }
@@ -85,7 +88,10 @@ internal static class Program
             var input = Console.ReadLine() ?? throw new EndOfStreamException("Unexpected EOF.");
             if (T.TryParse(input, CultureInfo.InvariantCulture, out var number) && // input is a number
                 number >= minValue && number <= maxValue) // input is in bounds
+            {
                 return number;
+            }
+
             Console.WriteLine(errMsg);
         }
     }

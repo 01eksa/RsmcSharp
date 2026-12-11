@@ -1,4 +1,4 @@
-﻿namespace RsmcSharp.Tests;
+namespace RsmcSharp.Tests;
 
 public class RsmcIntegrationTest
 {

@@ -16,8 +16,10 @@ internal static class NativeLoader
         lock (NativeLoaderLock)
         {
             if (_registered)
+            {
                 throw new InvalidOperationException(
                     "Native library resolver is already registered; call SetLibraryPath before the first access to Rsmc");
+            }
 
             ArgumentException.ThrowIfNullOrWhiteSpace(path);
             _customPath = path;
@@ -28,7 +30,11 @@ internal static class NativeLoader
     {
         lock (NativeLoaderLock)
         {
-            if (_registered) return;
+            if (_registered)
+            {
+                return;
+            }
+
             NativeLibrary.SetDllImportResolver(typeof(NativeLoader).Assembly, Resolve);
             _registered = true;
         }
@@ -37,7 +43,9 @@ internal static class NativeLoader
     private static IntPtr Resolve(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
     {
         if (libraryName != LibraryName)
+        {
             return IntPtr.Zero;
+        }
 
         IntPtr handle;
 
@@ -45,24 +53,32 @@ internal static class NativeLoader
         if (!string.IsNullOrEmpty(_customPath) &&
             (NativeLibrary.TryLoad(_customPath, out handle) ||
              NativeLibrary.TryLoad(Path.Combine(_customPath, GetPlatformFileName()), out handle)))
+        {
             return handle;
+        }
 
         // Try load from custom path from environment variable
         var envPath = Environment.GetEnvironmentVariable("RSMC_NATIVE_LIB_PATH");
         if (!string.IsNullOrEmpty(envPath) &&
             (NativeLibrary.TryLoad(envPath, out handle) ||
              NativeLibrary.TryLoad(Path.Combine(envPath, GetPlatformFileName()), out handle)))
+        {
             return handle;
+        }
 
         // Try load using default dotnet mechanism
         if (NativeLibrary.TryLoad(LibraryName, assembly, searchPath, out handle))
+        {
             return handle;
+        }
 
         // Try load explicitly from the runtimes folder
         foreach (var candidate in GetFallbackCandidates())
         {
             if (File.Exists(candidate) && NativeLibrary.TryLoad(candidate, out handle))
+            {
                 return handle;
+            }
         }
 
         return IntPtr.Zero;
@@ -76,7 +92,10 @@ internal static class NativeLoader
         yield return Path.Combine(AppContext.BaseDirectory, "runtimes", rid, "native", fileName);
 
         var asmDir = Path.GetDirectoryName(typeof(NativeLoader).Assembly.Location);
-        if (asmDir is not null) yield return Path.Combine(asmDir, "runtimes", rid, "native", fileName);
+        if (asmDir is not null)
+        {
+            yield return Path.Combine(asmDir, "runtimes", rid, "native", fileName);
+        }
     }
 
     private static string GetRid()
@@ -88,9 +107,20 @@ internal static class NativeLoader
             var other => throw new PlatformNotSupportedException($"Unsupported architecture: {other}")
         };
 
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) return $"win-{arch}";
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX)) return $"osx-{arch}";
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) return $"linux-{arch}";
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            return $"win-{arch}";
+        }
+
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+        {
+            return $"osx-{arch}";
+        }
+
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        {
+            return $"linux-{arch}";
+        }
 
         // For now, only Windows, macOS and Linux are supported
         throw new PlatformNotSupportedException("Unsupported OS platform.");
@@ -98,9 +128,20 @@ internal static class NativeLoader
 
     private static string GetPlatformFileName()
     {
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) return $"{LibraryName}.dll";
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX)) return $"lib{LibraryName}.dylib";
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) return $"lib{LibraryName}.so";
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            return $"{LibraryName}.dll";
+        }
+
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+        {
+            return $"lib{LibraryName}.dylib";
+        }
+
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        {
+            return $"lib{LibraryName}.so";
+        }
 
         throw new PlatformNotSupportedException("Unsupported OS platform.");
     }
