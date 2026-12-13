@@ -284,6 +284,20 @@ public readonly struct BitCell : IEquatable<BitCell>
         Value = 1ul << index;
     }
 
+    /// <summary>
+    /// Returns the coordinates of this cell.
+    /// </summary>
+    /// <returns>
+    /// The coordinates of the cell, the inverse of <see cref="BitCell(int, int)"/>. For <c>default(BitCell)</c>,
+    /// which does not refer to any cell, the coordinates are outside the board and
+    /// <see cref="Coords.IsValid"/> returns <see langword="false"/>.
+    /// </returns>
+    public Coords ToCoords()
+    {
+        var index = BitOperations.TrailingZeroCount(Value);
+        return new Coords(X: index % Board.Size, Y: index / Board.Size);
+    }
+
     /// <inheritdoc/>
     public override string ToString()
     {
@@ -679,4 +693,55 @@ public readonly record struct RsmcVersion(uint Encoded)
     /// </summary>
     /// <returns>Human-readable version tag.</returns>
     public override string ToString() => $"v{Major}.{Minor}.{Patch}";
+}
+
+/// <summary>
+/// Represents a position or an offset on the board.
+/// </summary>
+/// <remarks>
+/// <see cref="X"/> is the column and <see cref="Y"/> is the row.
+/// Values may be negative or outside the board (e.g. when used as direction offsets).
+/// </remarks>
+/// <param name="X">X coordinate (column).</param>
+/// <param name="Y">Y coordinate (row).</param>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct Coords(int X, int Y)
+{
+    /// <summary>
+    /// Determines whether these coordinates refer to a cell on the board.
+    /// </summary>
+    /// <returns>
+    /// <see langword="true"/> if both <see cref="X"/> and <see cref="Y"/> are in the range
+    /// <c>[0, <see cref="Board.Size"/>)</c>; otherwise, <see langword="false"/>.
+    /// </returns>
+    /// <remarks>
+    /// Coordinates obtained by adding an offset may lie outside the board. Check them with this method before
+    /// passing them to <see cref="BitCell(int, int)"/>, which throws for coordinates outside the board.
+    /// </remarks>
+    public bool IsValid()
+    {
+        return X is >= 0 and < Board.Size && Y is >= 0 and < Board.Size;
+    }
+
+    /// <summary>
+    /// Adds two <see cref="Coords"/> instances component-wise.
+    /// </summary>
+    /// <param name="left">The base position.</param>
+    /// <param name="right">The offset to add.</param>
+    /// <returns>A new <see cref="Coords"/> representing the sum of the two coordinates.</returns>
+    public static Coords operator +(Coords left, Coords right)
+    {
+        return new Coords(left.X + right.X, left.Y + right.Y);
+    }
+
+    /// <summary>
+    /// Subtracts one <see cref="Coords"/> instance from another component-wise.
+    /// </summary>
+    /// <param name="left">The base position.</param>
+    /// <param name="right">The offset to subtract.</param>
+    /// <returns>A new <see cref="Coords"/> representing the difference between the two coordinates.</returns>
+    public static Coords operator -(Coords left, Coords right)
+    {
+        return new Coords(left.X - right.X, left.Y - right.Y);
+    }
 }
