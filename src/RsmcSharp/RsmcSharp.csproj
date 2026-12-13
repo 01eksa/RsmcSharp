@@ -8,9 +8,9 @@
         <DebugType>embedded</DebugType>
 
         <PackageId>RsmcSharp</PackageId>
-        <Version>1.2.0-alpha.1</Version>
+        <Version>1.0.0-beta</Version>
         <Authors>01eksa</Authors>
-        <Description>Fast and simple Reversi stateless model. C# wrapper over rsmc v1.2.0 (see https://github.com/01eksa/rsmc).</Description>
+        <Description>Fast and simple Reversi stateless model. C# wrapper over rsmc (see https://github.com/01eksa/rsmc).</Description>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageProjectUrl>https://github.com/01eksa/RsmcSharp</PackageProjectUrl>
         <RepositoryUrl>https://github.com/01eksa/RsmcSharp.git</RepositoryUrl>
